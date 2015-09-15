@@ -2,7 +2,9 @@ The following steps detail how to create a new Twitter application, generate you
 
 ## Setting up on local environment
 
-1. Go to https://apps.twitter.com/ to create a new app - let's call it merchant. See twitter_app_callback.png
+1. Go to https://apps.twitter.com/ to create a new app - let's call it merchant.![twitter_app_callback](https://cloud.githubusercontent.com/assets/761959/9880295/a7bda41a-5bfd-11e5-8f05-66d995999338.png)
+
+
 2. Navigate to your newly created Twitter app and copy the API key (you may need to generate the secret token). See twitter_api_keys.png
 
 3. Update local environment variables
