@@ -37,3 +37,11 @@ Cucumber is a test framework for behavior-driven development (BDD). It consists 
 
 - add the `steps` details to make the cukes green (code commit available [here](https://github.com/hanmd82/merchant/commit/d76afbb34ea644098ecd42847f720477df421938))
 ![cukes3](https://cloud.githubusercontent.com/assets/761959/10716822/da70aa8c-7b7f-11e5-97c6-e740df1042b6.png)
+
+---
+
+### Useful links for future reference:
+
+  - [Capybara with Cucumber](https://github.com/jnicklas/capybara#using-capybara-with-cucumber)
+  - [Outside-in BDD](http://www.sarahmei.com/blog/2010/05/29/outside-in-bdd/)
+  - [Jumpstart Labs - RSpec and BDD](http://tutorials.jumpstartlab.com/topics/internal_testing/rspec_and_bdd.html)
