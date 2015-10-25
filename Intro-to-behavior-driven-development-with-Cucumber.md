@@ -5,3 +5,8 @@
 - Cucumber is written in Gherkin - a domain-specific language (DSL)
 
 ---
+
+### 1. Cucumber Installation and Setup
+- Follow the steps [here](https://cucumber.io/docs/reference/rails)
+- Running `git status` should show the following:
+![cucumber_install](https://cloud.githubusercontent.com/assets/761959/10716141/0c36909c-7b6a-11e5-8e7f-9d09db1849a0.png)
