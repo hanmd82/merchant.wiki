@@ -32,5 +32,8 @@ Cucumber is a test framework for behavior-driven development (BDD). It consists 
 - run `rake cucumber` to generate the missing steps (code commit available [here](https://github.com/hanmd82/merchant/commit/c95240e35ddec0143147cf72b212b0996917afde))
 ![cukes1](https://cloud.githubusercontent.com/assets/761959/10716606/36ca583e-7b79-11e5-9b77-6ae0713818ff.png)
 
-- create a `steps` files and add the generated code (code commit available [here](https://github.com/hanmd82/merchant/commit/89c400e7e831f091f5c6a19e4f1d2682e1069e15))
+- create a `steps` file and add the generated code (code commit available [here](https://github.com/hanmd82/merchant/commit/89c400e7e831f091f5c6a19e4f1d2682e1069e15))
 ![cukes2](https://cloud.githubusercontent.com/assets/761959/10716670/2b82c7ac-7b7b-11e5-8cbe-e9bdf67edf1e.png)
+
+- add the `steps` details to make the cukes green (code commit available [here](https://github.com/hanmd82/merchant/commit/d76afbb34ea644098ecd42847f720477df421938))
+![cukes3](https://cloud.githubusercontent.com/assets/761959/10716822/da70aa8c-7b7f-11e5-97c6-e740df1042b6.png)
