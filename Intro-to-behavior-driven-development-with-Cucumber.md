@@ -1,8 +1,8 @@
 ## Key concepts:
-- Cucumber is a test framework for behavior-driven development (BDD). It consists of features and steps:
-  - **Features** are text files that define workflows and scenarios (based on user stories): `Given / When / Then`
-  - **Steps** are Ruby files that implement fine-grained logic in Ruby (models, controllers) or [Capybara](http://www.sitepoint.com/basics-capybara-improving-tests/) (views & interactivity)
-- Cucumber is written in Gherkin - a domain-specific language (DSL)
+
+Cucumber is a test framework for behavior-driven development (BDD). It consists of [features and steps](https://cucumber.io/docs/reference#feature):
+  - **Features** are text files (written in Gherkin, a non-technical understandable language) that define workflows and scenarios (based on user stories)
+  - **Steps** implement fine-grained logic in Ruby (models, controllers) or [Capybara](http://www.sitepoint.com/basics-capybara-improving-tests/) (views & interactivity). They follow keywords such as `Given / When / Then`
 
 ---
 
