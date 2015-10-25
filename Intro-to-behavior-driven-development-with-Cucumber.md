@@ -10,3 +10,4 @@ Cucumber is a test framework for behavior-driven development (BDD). It consists 
 - Follow the steps [here](https://cucumber.io/docs/reference/rails)
 - Running `git status` should show the following:
 ![cucumber_install](https://cloud.githubusercontent.com/assets/761959/10716141/0c36909c-7b6a-11e5-8e7f-9d09db1849a0.png)
+- Git commit can be viewed online [here](https://github.com/hanmd82/merchant/commit/a119ce439128a5198928e0bf5144b71fb2c1ab99)
