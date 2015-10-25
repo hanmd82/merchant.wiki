@@ -12,3 +12,24 @@ Cucumber is a test framework for behavior-driven development (BDD). It consists 
 ![cucumber_install](https://cloud.githubusercontent.com/assets/761959/10716141/0c36909c-7b6a-11e5-8e7f-9d09db1849a0.png)
 - Git commit can be viewed online [here](https://github.com/hanmd82/merchant/commit/a119ce439128a5198928e0bf5144b71fb2c1ab99)
 - Follow these [steps](https://github.com/drewda/cucumber-sublime-bundle/tree/st3) to enable Cucumber syntax support in Sublime Text 3
+
+### 2. Writing your first Cucumber feature (cuke)
+- Create a feature file and add the following lines:
+
+        Feature: Visit store to select and buy items
+
+        Users should be able to view the store inventory and browse items.
+        Users can click on store items to add to cart and change quantities.
+        Users should be able to check out their cart and make payment.
+
+        Scenario: View an item's details
+          Given the user is at the products catalogue page
+          When the user clicks on the Oranges link
+          Then the user should see the Oranges item details
+          And the user should see the back URL
+          And the user should be able to go back to the products catalogue page
+
+- run `rake cucumber` to generate the missing steps
+![cukes1](https://cloud.githubusercontent.com/assets/761959/10716606/36ca583e-7b79-11e5-9b77-6ae0713818ff.png)
+- code commit available [here](https://github.com/hanmd82/merchant/commit/c95240e35ddec0143147cf72b212b0996917afde)
+
