@@ -27,6 +27,14 @@ Create seed data for your database by adding the following code to `db/seeds.rb`
 
 NOTE: Change/enter seed data as you wish in the `db/seeds.rb` file - this approach makes it easy to create large data-sets.
 
+If you are simply seeding the database with the data in your `seeds.rb` file, simply run
+
+    bundle exec rake db:seed
+
+If you intend to reset your database (this will delete all existing data), read on to the next session.
+
+### Resetting the database on local development environment 
+
 Stop the Rails server and reset the database by dropping it and re-creating it from scratch:
 
     bundle exec rake db:drop
@@ -35,13 +43,31 @@ Stop the Rails server and reset the database by dropping it and re-creating it f
 
 Refresh your web browser. You should see that all data has been reset. 
 
-Alternatively, the above can be achieved by stopping the Rails server, running `bundle exec rake db:reset`, and starting the Rails server. More information on various database lifecycle management options can be found [here](http://stackoverflow.com/a/10302357)
+An alternative approach is to stop the Rails server, run `bundle exec rake db:reset`, and restart the Rails server. More information on various database lifecycle management options can be found [here](http://stackoverflow.com/a/10302357)
 
 NOTE: Because `sessions_controller` automatically detects the presence of an `order`, and creates one if absent, there should be a seamless migration. However, dropping and re-creating your database means that all existing data would be removed.
 
 ---
 
-Resetting the database on Heroku is done in a different manner as the `db:reset` task is not supported - Heroku apps do not have permission to drop and create databases. Use the `heroku pg:reset` command instead:
+### Resetting the database on Heroku
 
-    heroku pg:reset --app $YOUR_HEROKU_APP_NAME
-    heroku restart  --app $YOUR_HEROKU_APP_NAME
+**New Heroku app**: If you're seeding the database after creating a new Heroku app, simply run:
+
+    heroku run rake db:migrate db:seed --app $YOUR_HEROKU_APP_NAME
+    heroku restart --app $YOUR_HEROKU_APP_NAME
+
+**Existing Heroku app**: If you're dropping and creating a new database (existing data will be lost!), use the `heroku pg:reset` command instead.
+
+1. Find out the URL to your Heroku Database:
+
+        heroku config --app $YOUR_HEROKU_APP_NAME
+
+2. Look for a config variable of the form `HEROKU_POSTGRESQL_$COLOR_URL` or `DATABASE_URL`. Your database name is the config variable name up to the `_URL` portion, i.e. either `HEROKU_POSTGRESQL_$COLOR` or simply `DATABASE`
+
+3. Re-provision a new database on Heroku, migrate the database schema and add seed data:
+
+        heroku pg:reset --app $YOUR_HEROKU_APP_NAME $YOUR_DATABASE_NAME
+        heroku run rake db:migrate db:seed --app $YOUR_HEROKU_APP_NAME
+        heroku restart --app $YOUR_HEROKU_APP_NAME
+
+4. If you run `heroku open`, a web browser should open up and load your Heroku app with the newly seeded data.
