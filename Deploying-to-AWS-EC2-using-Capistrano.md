@@ -114,17 +114,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         apt-get -y upgrade
         apt-get -y install build-essential libmagickcore-dev imagemagick libmagickwand-dev libxml2-dev libxslt1-dev git-core nginx redis-server curl nodejs htop
         
-- Create a new user **deploy** and assign super-user permissions
-
-        useradd -m -g staff -s /bin/bash deploy
-        chmod +w /etc/sudoers
-        echo "deploy ALL=(ALL:ALL) ALL" >> /etc/sudoers
-        chmod -w /etc/sudoers
-
-        # set password for user 'deploy'
-        passwd deploy
-        # passwd: password updated successfully
-        
 - Install RVM - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
 
         curl -L https://get.rvm.io | bash -s
@@ -138,17 +127,17 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # Set Rails environment
         echo "RAILS_ENV=production" >> /etc/environment
 
-        # Add a gemrc file to deploy user
-        echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/deploy/.gemrc
-        chmod 644 /home/deploy/.gemrc
-        chown deploy:staff /home/deploy/.gemrc
+        # Add a gemrc file to ubuntu user
+        echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/ubuntu/.gemrc
+        chmod 644 /home/ubuntu/.gemrc
+        chown ubuntu:staff /home/ubuntu/.gemrc
 
 - Install Ruby 2.2.2
 
         rvm install 2.2.2
         
-        # Add user deploy to rvm group
-        usermod -a -G rvm deploy
+        # Add user ubuntu to rvm group
+        usermod -a -G rvm ubuntu
         
         rvm use 2.2.2 --default
         # Using /home/ubuntu/.rvm/gems/ruby-2.2.2
@@ -161,7 +150,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
 ---
 
-### 3. Install and configure Nginx and Passenger
+### 3. Install and configure Nginx, Passenger and PostGreSQL
 
 - Switch to root user privileges
 
@@ -180,7 +169,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
         # update ubuntu sources
         apt-get update
-        apt-get -y upgrade
         apt-get install -y nginx-extras passenger
 
 - Enable the Passenger Nginx module
@@ -213,7 +201,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
           server_name 52.77.234.2; #replace with your server ip or domain
         
           # specify the application's 'public' directory 
-          root /home/deploy/apps/merchant/current/public;
+          root /home/ubuntu/apps/merchant/current/public;
         
           # Turn on Passenger
           passenger_enabled on;
@@ -224,7 +212,28 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - Restart Nginx
 
         service nginx restart
-        exit
+
+- Setting Up PostgreSQL
+
+        sh -c "echo 'deb http://apt.postgresql.org/pub/repos/apt/ precise-pgdg main' >                 /etc/apt/sources.list.d/pgdg.list"
+        wget --quiet -O - http://apt.postgresql.org/pub/repos/apt/ACCC4CF8.asc | sudo apt-key add -
+
+        sudo apt-get update
+        sudo apt-get install postgresql-common
+        sudo apt-get install postgresql-9.3 libpq-dev
+
+        # test that pg gem can install properly with native extensions
+        gem install pg -v '0.18.3'
+
+- Creating PostgreSQL user, assigning roles and permissions:
+
+        sudo su - postgres
+        psql
+        CREATE ROLE admin superuser;
+        CREATE USER minideee;
+        GRANT admin to minideee;
+        ALTER USER minideee CREATEDB;
+        \q
 
 ---
 
@@ -232,18 +241,15 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
 - Switch to a new code branch: `git checkout -b capistrano`
 
-- Update Gemfile for development environment
+- Update Gemfile for development environment and `bundle install`
 
         group :development do
           gem 'capistrano', '~> 3.4'  
           gem 'capistrano-rails', '~> 1.1'
           gem 'capistrano-bundler'
           gem 'capistrano-passenger'
+          gem 'capistrano-rvm'
         end
-
-- Run bundler
-
-        bundle install
 
         # Capistrano 3.1 has some breaking changes. Please check the CHANGELOG: http://goo.gl/SxB0lr
         # If you're upgrading Capistrano from 2.x, we recommend to read the upgrade guide: http://goo.gl/4536kB
@@ -263,6 +269,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - In the `Capfile` uncomment these lines:
 
         # Capfile
+        require 'capistrano/rvm'
         require 'capistrano/bundler'
         require 'capistrano/rails/assets'
         require 'capistrano/rails/migrations'
@@ -274,7 +281,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         set :application, 'merchant'
         set :repo_url, 'git@github.com:hanmd82/merchant.git'
         ask :branch, `git rev-parse --abbrev-ref HEAD`.chomp
-        set :deploy_to, '/home/deploy/apps/merchant'
+        set :deploy_to, '/home/ubuntu/apps/merchant'
         set :scm, :git
         set :format, :pretty
         set :log_level, :debug
@@ -285,5 +292,18 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - Configure Capistrano to get app repo from Github and deploy
 
         # config/deploy/production.rb
-        server '52.77.234.2', user: 'deploy', roles: %w{web app db}
+        server '52.77.234.2', user: 'ubuntu', roles: %w{web app db}
         set :ssh_options, { forward_agent: true }
+
+---
+
+### 5. Deploy the app with Capistrano
+
+- Ensure that these two gems are in your Gemfile and `bundle install`
+
+        gem 'therubyracer', platforms: :ruby
+        gem 'execjs'
+
+- Deploy from local machine with Capistrano
+
+        cap production deploy
