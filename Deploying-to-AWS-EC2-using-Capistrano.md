@@ -7,7 +7,13 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
     ![aws_capistrano1](https://cloud.githubusercontent.com/assets/761959/13194873/47b7c62c-d7db-11e5-82a7-62c2f49d163e.png)
 
-- Click on 'Launch Instance' and select **Ubuntu Server 14.04 LTS (HVM), SSD Volume Type - ami-25c00c46**
+- In local machine Terminal enter the following command and copy the result.
+
+        cat ~/.ssh/id_rsa.pub
+
+- From the AWS EC2 dashboard click ‘Key Pairs’, then ‘Import Key Pairs’. Specify the name `id_rsa` and paste the key you just copied from your local machine. Then click ‘Import’.
+
+- Click on **Instances** in the sidebar and 'Launch Instance'. Select **Ubuntu Server 14.04 LTS (HVM), SSD Volume Type - ami-25c00c46**
 
     ![aws_capistrano2](https://cloud.githubusercontent.com/assets/761959/13194889/adacb690-d7db-11e5-887f-2891ceaf0359.png)
 
@@ -15,42 +21,54 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
     ![aws_capistrano3](https://cloud.githubusercontent.com/assets/761959/13194895/e9ec1ad8-d7db-11e5-860a-9e700c418bf9.png)
 
-- At the review page, click 'Launch'
+- At the review page, click 'Edit Security Groups'.
 
     ![aws_capistrano4](https://cloud.githubusercontent.com/assets/761959/13195107/254c80ce-d7e4-11e5-8a62-19e946aaa06b.png)
 
-- Associate a key pair to this EC2 instance to enable secure remote login:
+- Create a security group named **merchant** and **Add Rule** HTTP to allow incoming HTTP connections on port 80 (see image):
 
-    ![aws_capistrano5](https://cloud.githubusercontent.com/assets/761959/13195125/ae63f1ee-d7e4-11e5-9e86-cb73957ae39d.png)
+    ![aws_capistrano_security](https://cloud.githubusercontent.com/assets/761959/13196328/e098ee00-d805-11e5-9fa3-2c637cba72a2.png)
 
-    - Select **Create a new key pair**, enter a name for the key pair and click 'Download key pair'
-    - A file (e.g. **md_merchant.pem**) will be downloaded into your Downloads directory. This is an SSH private key that ensures that only this machine can remote login to this EC2 instance via SSH
-    - Store this file securely - it can only be downloaded once for this EC2 instance, and cannot be retrieved from AWS if lost. You can move the file to your local machine's SSH directory via the Terminal command `mv ~/Downloads/md_merchant.pem ~/.ssh/`
+- Click 'Review and Launch' to go back to the review page. Click 'Launch'
 
-- In the AWS page, click 'Launch Instances'. You will be brought to the post-launch page
+- To associate an SSH key to enable secure remote login, select 'Choose and existing key pair' and select `id_rsa`
 
-    ![aws_capistrano6](https://cloud.githubusercontent.com/assets/761959/13195130/d0998d1e-d7e4-11e5-8457-28f660e6686d.png)
+    ![aws_capistrano_launch](https://cloud.githubusercontent.com/assets/761959/13196383/ce1a4a84-d806-11e5-98b5-50b4c510676e.png)
+
+-  Check the check-box and click 'Launch Instances'. You will be brought to the post-launch page
+
+    ![aws_capistrano_launched](https://cloud.githubusercontent.com/assets/761959/13196404/26aadca4-d807-11e5-8ff7-3bfa71f93d53.png)
 
 - Click on **View Instances** to be taken back to the AWS EC2 console to view your new instance. After a short initialization time (about 30 seconds), the instance should have passed status checks
 
-    ![aws_capistrano7](https://cloud.githubusercontent.com/assets/761959/13195157/8e915e78-d7e5-11e5-974b-f533f44c462a.png)
+    ![aws_capistrano_dashboard](https://cloud.githubusercontent.com/assets/761959/13196419/88e4b34a-d807-11e5-823f-b364a7e7e5a7.png)
 
-- Right-click on your instance, and select **Connect** for instructions on how to connect to your EC2 instance
+- When Capistrano is run on the local machine, it will connect to your EC2 server via SSH to remotely pull down the latest code from GitHub and deploy it into production. To enable this, we need to allow the local machine to forward SSH requests
 
-    ![aws_capistrano8](https://cloud.githubusercontent.com/assets/761959/13195196/dc0b66b6-d7e6-11e5-8a46-ccdeffae5a1f.png)
+- On local machine, open the file `~/.ssh/config` and add the following (NOTE: replace the IP address with that of your EC2 instance)
 
-- Back in local Terminal, change the permissions on your SSH private key file `sudo chmod 400 ~/.ssh/md_merchant.pem` (requires local machine password). This is a security constraint required for AWS remote login
-- In local Terminal, login to your EC2 instance `ssh -i ~/.ssh/md_merchant.pem ubuntu@54.169.75.178` (NOTE: your actual IP address will be different). You should see the following:
+        Host 52.77.234.2
+         ForwardAgent yes
 
-        The authenticity of host '54.169.75.178 (54.169.75.178)' can't be established.
-        RSA key fingerprint is b5:f4:d4:ff:dd:3c:03:37:6d:53:aa:34:f6:a9:36:6b.
+- Next, you need to add your local private key to the `ssh-agent` - reference [here](https://help.github.com/articles/adding-a-new-ssh-key-to-the-ssh-agent/)
+
+        mhan@Mingdings-MacBook-Air:~$ eval "$(ssh-agent -s)"
+        Agent pid 29576
+
+        mhan@Mingdings-MacBook-Air:~$ ssh-add ~/.ssh/id_rsa
+        Identity added: /Users/mhan/.ssh/id_rsa (/Users/mhan/.ssh/id_rsa)
+
+- Login to your EC2 instance `ssh -i ~/.ssh/id_rsa ubuntu@52.77.234.2` (note the IP address). You should see the following:
+
+        The authenticity of host '52.77.234.2 (52.77.234.2)' can't be established.
+        RSA key fingerprint is fc:ed:63:62:dc:48:e7:a8:c7:0e:20:75:3f:48:76:55.
         Are you sure you want to continue connecting (yes/no)? yes
-        Warning: Permanently added '54.169.75.178' (RSA) to the list of known hosts.
+        Warning: Permanently added '52.77.234.2' (RSA) to the list of known hosts.
         Welcome to Ubuntu 14.04.3 LTS (GNU/Linux 3.13.0-74-generic x86_64)
         
          * Documentation:  https://help.ubuntu.com/
         
-          System information as of Sat Feb 20 07:14:58 UTC 2016
+          System information as of Sat Feb 20 11:21:36 UTC 2016
         
           System load: 0.16             Memory usage: 5%   Processes:       81
           Usage of /:  9.9% of 7.74GB   Swap usage:   0%   Users logged in: 0
@@ -72,12 +90,12 @@ This guide walks through the process of creating a cloud server using Amazon Web
         
         Ubuntu comes with ABSOLUTELY NO WARRANTY, to the extent permitted by
         applicable law.
-        
-        ubuntu@ip-172-30-0-100:~$ 
+
+        ubuntu@ip-172-30-0-195:~$ 
 
 - You are now logged in to your EC2 instance. If you enter `pwd` you should see 
 
-        ubuntu@ip-172-30-0-100:~$ pwd
+        ubuntu@ip-172-30-0-195:~$ pwd
         /home/ubuntu
 
 ---
