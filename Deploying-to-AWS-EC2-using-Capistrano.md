@@ -160,3 +160,67 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         ubuntu@ip-172-30-0-195:~$ 
 
 ---
+
+### 3. Install and Configure other tools
+
+- Switch to root user privileges
+
+        # from ubuntu@ip-172-30-0-195:~$
+        sudo -s
+
+- Install Git
+
+        apt-get install -y git
+
+- Install Passenger + Nginx
+
+        apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 561F9B9CAC40B2F7
+        apt-get install -y apt-transport-https ca-certificates
+        sh -c 'echo deb https://oss-binaries.phusionpassenger.com/apt/passenger trusty main > /etc/apt/sources.list.d/passenger.list'
+
+        # update ubuntu sources
+        apt-get update
+        apt-get -y upgrade
+        apt-get install -y nginx-extras passenger
+
+- Enable the Passenger Nginx module
+
+        vi /etc/nginx/nginx.conf
+
+        # uncomment the following lines
+        # passenger_root /usr/lib/ruby/vendor_ruby/phusion_passenger/locations.ini;
+        # passenger_ruby /usr/bin/passenger_free_ruby;
+
+- Restart Nginx and validate the installation
+
+        service nginx restart
+        passenger-config validate-install
+
+        # * Checking whether this Passenger install is in PATH... ✓
+        # * Checking whether there are no other Passenger installations... ✓
+
+        # Everything looks good. :-)
+
+- To ensure Nginx knows where to find the application code after we deploy, create a new conf file in `/etc/nginx/sites-enabled` with the application name `merchant`
+
+        cd /etc/nginx/sites-enabled
+        vi merchant.conf
+
+- Add the following Nginx server configuration
+
+        server {
+          listen 80;
+          server_name 52.77.234.2; #replace with your server ip or domain
+        
+          # specify the application's 'public' directory 
+          root /home/deploy/apps/merchant/current/public;
+        
+          # Turn on Passenger
+          passenger_enabled on;
+          passenger_ruby /home/ubuntu/.rvm/gems/ruby-2.2.2/wrappers/ruby;
+        }
+
+- As mentioned in the [reference](https://medium.com/@jamesarobbo/deploying-a-rails-app-to-aws-with-passenger-nginx-and-capistrano-for-the-first-time-e8a0aac7da07#.38nlq3n9j), the last line `passenger_ruby` should be replaced by the path to the correct Ruby interpreter to use. To obtain it, enter `passenger-config about ruby-command`
+- Restart Nginx
+
+        service nginx restart
