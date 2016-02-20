@@ -81,3 +81,134 @@ This guide walks through the process of creating a cloud server using Amazon Web
         /home/ubuntu
 
 ---
+
+### 2. Setup EC2 instance with Ruby and RVM
+
+Step by step instructions to setup your EC2 server for deploying a Rails application. Original reference [here](http://www.sitepoint.com/deploy-rails-capistrano-3/)
+
+- Switch to root user
+
+        ubuntu@ip-172-30-0-100:~$ sudo -s
+        sudo: unable to resolve host ip-172-30-0-100
+        
+- Update system and install Ubuntu packages
+
+        # from root@ip-172-30-0-100:~# 
+        apt-get update
+        apt-get -y upgrade
+        apt-get -y install build-essential libmagickcore-dev imagemagick libmagickwand-dev libxml2-dev libxslt1-dev git-core nginx redis-server curl nodejs htop
+        
+- Create a new user **deploy** and add admin permissions
+
+        # from root@ip-172-30-0-100:~# 
+        useradd -m -g staff -s /bin/bash deploy
+        chmod +w /etc/sudoers
+        echo "deploy ALL=(ALL) ALL" >> /etc/sudoers
+        chmod -w /etc/sudoers
+        
+- Install RVM
+
+        # from root@ip-172-30-0-100:~# 
+        curl -L https://get.rvm.io | bash -s
+        echo "source /etc/profile.d/rvm.sh" >> /etc/bash.bashrc
+        . /etc/profile.d/rvm.sh &> /dev/null
+        
+        # Set Rails environment
+        echo "RAILS_ENV=production" >> /etc/environment
+        
+        # Adding a gemrc file to deploy user
+        echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/deploy/.gemrc
+        chmod 644 /home/deploy/.gemrc
+        chown deploy:staff /home/deploy/.gemrc
+        
+- Set up SSH access for code deployment
+
+        # from root@ip-172-30-0-100:~# 
+        mkdir /home/deploy/.ssh
+        chmod 700 /home/deploy/.ssh
+        chown deploy:staff /home/deploy/.ssh
+        
+- Generate new SSH public key **on local machine**, reference [here](https://help.github.com/articles/generating-a-new-ssh-key/)
+
+        mhan@Mingdings-MacBook-Air:~$ ssh-keygen -t rsa -b 4096 -C "hanmd82@gmail.com"
+        
+        Generating public/private rsa key pair.
+        Enter file in which to save the key (/Users/mhan/.ssh/id_rsa): md_merchant
+        Enter passphrase (empty for no passphrase): 
+        Enter same passphrase again: 
+        Your identification has been saved in md_merchant.
+        Your public key has been saved in md_merchant.pub.
+        The key fingerprint is:
+        45:4d:2f:76:be:c4:94:2f:e9:48:50:05:c7:0b:a2:42 hanmd82@gmail.com
+        The key's randomart image is:
+        +--[ RSA 4096]----+
+        |          .o++o  |
+        |      E  ...oo.. |
+        |     .   .o.o.=. |
+        |      . .. o *.o |
+        |       .S   . * .|
+        |           . + o |
+        |            . o  |
+        |                 |
+        |                 |
+        +-----------------+
+        
+- Add new SSH key to the `ssh-agent` - reference [here](https://help.github.com/articles/adding-a-new-ssh-key-to-the-ssh-agent/)
+
+        mhan@Mingdings-MacBook-Air:~$ eval "$(ssh-agent -s)"
+        Agent pid 29576
+
+        mhan@Mingdings-MacBook-Air:~$ ssh-add ~/.ssh/md_merchant
+        Identity added: /Users/mhan/.ssh/md_merchant (/Users/mhan/.ssh/md_merchant)
+        
+        mhan@Mingdings-MacBook-Air:~$ less md_merchant.pub
+        
+- Copy SSH public key via Ctrl+C and paste into `authorized_keys` file on EC2 instance
+
+        # from root@ip-172-30-0-100:~# 
+        root@ip-172-30-0-100:~# vi /home/deploy/.ssh/authorized_keys
+        # paste and save with Vim
+
+        chmod 600 /home/deploy/.ssh/authorized_keys
+        chown deploy:staff /home/deploy/.ssh/authorized_keys
+        
+- Install Ruby 2.2.2
+
+        # from root@ip-172-30-0-100:~# 
+        rvm install 2.2.2
+        
+        # Add user deploy to rvm group
+        usermod -a -G rvm deploy
+        
+        rvm use 2.2.2 --default
+        # should see Using /home/ubuntu/.rvm/gems/ruby-2.2.2
+
+        ruby -v
+        # should see ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
+        
+        # Reboot system
+        reboot
+
+        Broadcast message from ubuntu@ip-172-30-0-100
+          (/dev/pts/0) at 7:56 ...
+        
+        The system is going down for reboot NOW!
+        Connection to 54.169.75.178 closed by remote host.
+        Connection to 54.169.75.178 closed.
+        
+- After a short pause, SSH into EC2 instance again (`ssh -i ~/.ssh/md_merchant.pem ubuntu@54.169.75.178`) and check installation
+
+        ubuntu@ip-172-30-0-100:~$ rvm list
+        
+        rvm rubies
+        
+        =* ruby-2.2.2 [ x86_64 ]
+        
+        # => - current
+        # =* - current && default
+        #  * - default
+        
+        ubuntu@ip-172-30-0-100:~$ ruby -v
+        ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
+
+---
