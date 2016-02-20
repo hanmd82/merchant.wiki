@@ -161,7 +161,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
 ---
 
-### 3. Install and Configure other tools
+### 3. Install and configure Nginx and Passenger
 
 - Switch to root user privileges
 
@@ -224,3 +224,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - Restart Nginx
 
         service nginx restart
+        exit
+
+---
