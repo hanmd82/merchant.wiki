@@ -93,32 +93,29 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
         ubuntu@ip-172-30-0-195:~$ 
 
-- You are now logged in to your EC2 instance. If you enter `pwd` you should see 
-
-        ubuntu@ip-172-30-0-195:~$ pwd
-        /home/ubuntu
-
 ---
 
 ### 2. Setup EC2 instance with Ruby and RVM
 
 Step by step instructions to setup your EC2 server for deploying a Rails application. Reference [here](http://www.sitepoint.com/deploy-your-rails-app-to-aws/)
 
-- Switch to root user
+- Login to your EC2 instance
 
-        ubuntu@ip-172-30-0-100:~$ sudo -s
-        sudo: unable to resolve host ip-172-30-0-100
-        
-- Update system and install Ubuntu packages
+        ubuntu@ip-172-30-0-195:~$ pwd
+        /home/ubuntu
 
-        # from root@ip-172-30-0-100:~# 
+- Switch to root user privileges to update system and install Ubuntu packages
+
+        # from ubuntu@ip-172-30-0-195:~$
+        sudo -s
+
+        # from root@ip-172-30-0-195:~#
         apt-get update
         apt-get -y upgrade
         apt-get -y install build-essential libmagickcore-dev imagemagick libmagickwand-dev libxml2-dev libxslt1-dev git-core nginx redis-server curl nodejs htop
         
-- Create a new user **deploy** and assign admin permissions
+- Create a new user **deploy** and assign super-user permissions
 
-        # from root@ip-172-30-0-100:~# 
         useradd -m -g staff -s /bin/bash deploy
         chmod +w /etc/sudoers
         echo "deploy ALL=(ALL:ALL) ALL" >> /etc/sudoers
@@ -126,59 +123,40 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
         # set password for user 'deploy'
         passwd deploy
+        # passwd: password updated successfully
         
-- Install RVM
+- Install RVM - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
 
-        # from root@ip-172-30-0-100:~# 
         curl -L https://get.rvm.io | bash -s
+
+        # start using RVM
         echo "source /etc/profile.d/rvm.sh" >> /etc/bash.bashrc
         . /etc/profile.d/rvm.sh &> /dev/null
-        
+
+- Setup ENV and Gem configuration
+
         # Set Rails environment
         echo "RAILS_ENV=production" >> /etc/environment
-        
-        # Adding a gemrc file to deploy user
+
+        # Add a gemrc file to deploy user
         echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/deploy/.gemrc
         chmod 644 /home/deploy/.gemrc
         chown deploy:staff /home/deploy/.gemrc
-        
+
 - Install Ruby 2.2.2
 
-        # from root@ip-172-30-0-100:~# 
         rvm install 2.2.2
         
         # Add user deploy to rvm group
         usermod -a -G rvm deploy
         
         rvm use 2.2.2 --default
-        # should see Using /home/ubuntu/.rvm/gems/ruby-2.2.2
+        # Using /home/ubuntu/.rvm/gems/ruby-2.2.2
 
         ruby -v
-        # should see ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
-        
-        # Reboot system
-        reboot
+        # ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
 
-        Broadcast message from ubuntu@ip-172-30-0-100
-          (/dev/pts/0) at 7:56 ...
-        
-        The system is going down for reboot NOW!
-        Connection to 54.169.75.178 closed by remote host.
-        Connection to 54.169.75.178 closed.
-        
-- After a short pause, SSH into EC2 instance again (`ssh -i ~/.ssh/md_merchant.pem ubuntu@54.169.75.178`) and check installation
-
-        ubuntu@ip-172-30-0-100:~$ rvm list
-        
-        rvm rubies
-        
-        =* ruby-2.2.2 [ x86_64 ]
-        
-        # => - current
-        # =* - current && default
-        #  * - default
-        
-        ubuntu@ip-172-30-0-100:~$ ruby -v
-        ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
+        exit
+        ubuntu@ip-172-30-0-195:~$ 
 
 ---
