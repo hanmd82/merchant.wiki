@@ -84,7 +84,7 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
 ### 2. Setup EC2 instance with Ruby and RVM
 
-Step by step instructions to setup your EC2 server for deploying a Rails application. Original reference [here](http://www.sitepoint.com/deploy-rails-capistrano-3/)
+Step by step instructions to setup your EC2 server for deploying a Rails application. Reference [here](http://www.sitepoint.com/deploy-your-rails-app-to-aws/)
 
 - Switch to root user
 
@@ -98,13 +98,16 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         apt-get -y upgrade
         apt-get -y install build-essential libmagickcore-dev imagemagick libmagickwand-dev libxml2-dev libxslt1-dev git-core nginx redis-server curl nodejs htop
         
-- Create a new user **deploy** and add admin permissions
+- Create a new user **deploy** and assign admin permissions
 
         # from root@ip-172-30-0-100:~# 
         useradd -m -g staff -s /bin/bash deploy
         chmod +w /etc/sudoers
-        echo "deploy ALL=(ALL) ALL" >> /etc/sudoers
+        echo "deploy ALL=(ALL:ALL) ALL" >> /etc/sudoers
         chmod -w /etc/sudoers
+
+        # set password for user 'deploy'
+        passwd deploy
         
 - Install RVM
 
@@ -127,8 +130,43 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         mkdir /home/deploy/.ssh
         chmod 700 /home/deploy/.ssh
         chown deploy:staff /home/deploy/.ssh
+
+- Grant 'deploy' user access to GitHub repository for deployment. Generate a key pair for 'deploy' user:
+
+        su - deploy
+        deploy@ip-172-30-0-100:~$ ssh-keygen
         
-- Generate new SSH public key **on local machine**, reference [here](https://help.github.com/articles/generating-a-new-ssh-key/)
+        Generating public/private rsa key pair.
+        Enter file in which to save the key (/home/deploy/.ssh/id_rsa): 
+        Enter passphrase (empty for no passphrase): 
+        Enter same passphrase again: 
+        Your identification has been saved in /home/deploy/.ssh/id_rsa.
+        Your public key has been saved in /home/deploy/.ssh/id_rsa.pub.
+        The key fingerprint is:
+        66:e2:7d:9f:dd:5e:df:dc:17:6b:6d:98:31:ea:df:db deploy@ip-172-30-0-100
+        The key's randomart image is:
+        +--[ RSA 2048]----+
+        |                 |
+        |                 |
+        |                 |
+        |                 |
+        |      . S        |
+        |     . =      o. |
+        |      . . .  . ==|
+        |         . ..oo*X|
+        |           .+.++E|
+        +-----------------+
+
+        deploy@ip-172-30-0-100:~$ cat .ssh/id_rsa.pub
+        deploy@ip-172-30-0-100:~$ exit
+
+- Copy the output and [set as your deploy key on GitHub](https://help.github.com/articles/generating-an-ssh-key/)
+
+- When Capistrano is run on the local machine, it will connect to the EC2 server via SSH to remotely pull down the latest code from GitHub and deploy it into production, using the above key `id_rsa.pub` as a GitHub deploy key.
+
+- For local machine to remotely control the EC2 instance, it requires AWS authentication. To do this, you need to copy your local machine's public key into `authorized_keys` for the EC2 instance.
+
+- Generate a new SSH public key **on local machine**, reference [here](https://help.github.com/articles/generating-a-new-ssh-key/)
 
         mhan@Mingdings-MacBook-Air:~$ ssh-keygen -t rsa -b 4096 -C "hanmd82@gmail.com"
         
@@ -161,9 +199,9 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         mhan@Mingdings-MacBook-Air:~$ ssh-add ~/.ssh/md_merchant
         Identity added: /Users/mhan/.ssh/md_merchant (/Users/mhan/.ssh/md_merchant)
         
-        mhan@Mingdings-MacBook-Air:~$ less md_merchant.pub
+        mhan@Mingdings-MacBook-Air:~$ cat ~/.ssh/md_merchant.pub
         
-- Copy SSH public key via Ctrl+C and paste into `authorized_keys` file on EC2 instance
+- Copy the output and paste into `authorized_keys` file on your EC2 instance
 
         # from root@ip-172-30-0-100:~# 
         root@ip-172-30-0-100:~# vi /home/deploy/.ssh/authorized_keys
