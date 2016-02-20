@@ -7,7 +7,7 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
     ![aws_capistrano1](https://cloud.githubusercontent.com/assets/761959/13194873/47b7c62c-d7db-11e5-82a7-62c2f49d163e.png)
 
-- In local machine Terminal enter the following command and copy the result.
+- In local machine Terminal enter the following command and copy the result. If you do not have a default SSH key, follow the steps [here](https://help.github.com/articles/generating-a-new-ssh-key/) to generate one with the identity `id_rsa`
 
         cat ~/.ssh/id_rsa.pub
 
@@ -141,92 +141,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/deploy/.gemrc
         chmod 644 /home/deploy/.gemrc
         chown deploy:staff /home/deploy/.gemrc
-        
-- Set up SSH access for code deployment
-
-        # from root@ip-172-30-0-100:~# 
-        mkdir /home/deploy/.ssh
-        chmod 700 /home/deploy/.ssh
-        chown deploy:staff /home/deploy/.ssh
-
-- Grant 'deploy' user access to GitHub repository for deployment. Generate a key pair for 'deploy' user:
-
-        su - deploy
-        deploy@ip-172-30-0-100:~$ ssh-keygen
-        
-        Generating public/private rsa key pair.
-        Enter file in which to save the key (/home/deploy/.ssh/id_rsa): 
-        Enter passphrase (empty for no passphrase): 
-        Enter same passphrase again: 
-        Your identification has been saved in /home/deploy/.ssh/id_rsa.
-        Your public key has been saved in /home/deploy/.ssh/id_rsa.pub.
-        The key fingerprint is:
-        66:e2:7d:9f:dd:5e:df:dc:17:6b:6d:98:31:ea:df:db deploy@ip-172-30-0-100
-        The key's randomart image is:
-        +--[ RSA 2048]----+
-        |                 |
-        |                 |
-        |                 |
-        |                 |
-        |      . S        |
-        |     . =      o. |
-        |      . . .  . ==|
-        |         . ..oo*X|
-        |           .+.++E|
-        +-----------------+
-
-        deploy@ip-172-30-0-100:~$ cat .ssh/id_rsa.pub
-        deploy@ip-172-30-0-100:~$ exit
-
-- Copy the output and [set as your deploy key on GitHub](https://help.github.com/articles/generating-an-ssh-key/)
-
-- When Capistrano is run on the local machine, it will connect to the EC2 server via SSH to remotely pull down the latest code from GitHub and deploy it into production, using the above key `id_rsa.pub` as a GitHub deploy key.
-
-- For local machine to remotely control the EC2 instance, it requires AWS authentication. To do this, you need to copy your local machine's public key into `authorized_keys` for the EC2 instance.
-
-- Generate a new SSH public key **on local machine**, reference [here](https://help.github.com/articles/generating-a-new-ssh-key/)
-
-        mhan@Mingdings-MacBook-Air:~$ ssh-keygen -t rsa -b 4096 -C "hanmd82@gmail.com"
-        
-        Generating public/private rsa key pair.
-        Enter file in which to save the key (/Users/mhan/.ssh/id_rsa): md_merchant
-        Enter passphrase (empty for no passphrase): 
-        Enter same passphrase again: 
-        Your identification has been saved in md_merchant.
-        Your public key has been saved in md_merchant.pub.
-        The key fingerprint is:
-        45:4d:2f:76:be:c4:94:2f:e9:48:50:05:c7:0b:a2:42 hanmd82@gmail.com
-        The key's randomart image is:
-        +--[ RSA 4096]----+
-        |          .o++o  |
-        |      E  ...oo.. |
-        |     .   .o.o.=. |
-        |      . .. o *.o |
-        |       .S   . * .|
-        |           . + o |
-        |            . o  |
-        |                 |
-        |                 |
-        +-----------------+
-        
-- Add new SSH key to the `ssh-agent` - reference [here](https://help.github.com/articles/adding-a-new-ssh-key-to-the-ssh-agent/)
-
-        mhan@Mingdings-MacBook-Air:~$ eval "$(ssh-agent -s)"
-        Agent pid 29576
-
-        mhan@Mingdings-MacBook-Air:~$ ssh-add ~/.ssh/md_merchant
-        Identity added: /Users/mhan/.ssh/md_merchant (/Users/mhan/.ssh/md_merchant)
-        
-        mhan@Mingdings-MacBook-Air:~$ cat ~/.ssh/md_merchant.pub
-        
-- Copy the output and paste into `authorized_keys` file on your EC2 instance
-
-        # from root@ip-172-30-0-100:~# 
-        root@ip-172-30-0-100:~# vi /home/deploy/.ssh/authorized_keys
-        # paste and save with Vim
-
-        chmod 600 /home/deploy/.ssh/authorized_keys
-        chown deploy:staff /home/deploy/.ssh/authorized_keys
         
 - Install Ruby 2.2.2
 
