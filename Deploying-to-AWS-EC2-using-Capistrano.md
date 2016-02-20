@@ -227,3 +227,63 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         exit
 
 ---
+
+### 4. Setup Capistrano on local machine
+
+- Switch to a new code branch: `git checkout -b capistrano`
+
+- Update Gemfile for development environment
+
+        group :development do
+          gem 'capistrano', '~> 3.4'  
+          gem 'capistrano-rails', '~> 1.1'
+          gem 'capistrano-bundler'
+          gem 'capistrano-passenger'
+        end
+
+- Run bundler
+
+        bundle install
+
+        # Capistrano 3.1 has some breaking changes. Please check the CHANGELOG: http://goo.gl/SxB0lr
+        # If you're upgrading Capistrano from 2.x, we recommend to read the upgrade guide: http://goo.gl/4536kB
+        # The `deploy:restart` hook for passenger applications is now in a separate gem called capistrano-passenger.  Just add it to your Gemfile and require it in your Capfile.
+
+- Enable your project to use Capistrano
+
+        bundle exec cap install STAGES=production
+
+        # mkdir -p config/deploy
+        # create config/deploy.rb
+        # create config/deploy/production.rb
+        # mkdir -p lib/capistrano/tasks
+        # create Capfile
+        # Capified
+
+- In the `Capfile` uncomment these lines:
+
+        # Capfile
+        require 'capistrano/bundler'
+        require 'capistrano/rails/assets'
+        require 'capistrano/rails/migrations'
+        require 'capistrano/passenger'
+
+- Specify Capistrano configuration for deployment instance
+
+        # config/deploy/production.rb
+        set :application, 'merchant'
+        set :repo_url, 'git@github.com:hanmd82/merchant.git'
+        ask :branch, `git rev-parse --abbrev-ref HEAD`.chomp
+        set :deploy_to, '/home/deploy/apps/merchant'
+        set :scm, :git
+        set :format, :pretty
+        set :log_level, :debug
+        set :pty, true
+        set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'public/system')
+        set :keep_releases, 5
+
+- Configure Capistrano to get app repo from Github and deploy
+
+        # config/deploy/production.rb
+        server '52.77.234.2', user: 'deploy', roles: %w{web app db}
+        set :ssh_options, { forward_agent: true }
