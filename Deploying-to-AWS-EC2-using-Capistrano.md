@@ -315,3 +315,27 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - Deploy from local machine with Capistrano
 
         cap production deploy
+
+- SSH into the EC2 instance to generate and copy new secret key
+
+        # from ubuntu@ip-172-30-0-195:~$
+        cd ~/apps/merchant/current
+        bundle exec rake secret
+
+- Set the newly generated secret key as an environment variable using `sudo vi ~/.profile`
+
+        export SECRET_KEY_BASE=${NEW_SECRET_KEY}
+
+- Check that you can access your application server
+
+        curl 52.77.234.2 # replace with your IP address or domain
+        # you should see HTML markup corresponding to your index/html
+
+- Run database seeding tasks (if any)
+
+        # ubuntu@ip-172-30-0-195:~/apps/merchant/current$ 
+        RACK_ENV=production bundle exec rake db:seed
+
+- Navigate to `http://52.77.234.2` in a web browser window to view your application
+
+---
