@@ -181,11 +181,13 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # * Checking whether there are no other Passenger installations... ✓
 
         # Everything looks good. :-)
+        exit
+        ubuntu@ip-172-30-0-195:~$ 
 
 - To ensure Nginx knows where to find the application code after we deploy, create a new conf file in `/etc/nginx/sites-enabled` with the application name `merchant`
 
         cd /etc/nginx/sites-enabled
-        vi merchant.conf
+        sudo vi merchant.conf
 
 - Add the following Nginx server configuration
 
@@ -204,9 +206,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - As mentioned in the [reference](https://medium.com/@jamesarobbo/deploying-a-rails-app-to-aws-with-passenger-nginx-and-capistrano-for-the-first-time-e8a0aac7da07#.38nlq3n9j), the last line `passenger_ruby` should be replaced by the path to the correct Ruby interpreter to use. To obtain it, enter `passenger-config about ruby-command`
 - Restart Nginx
 
-        service nginx restart
-        exit
-        ubuntu@ip-172-30-0-195:~$ 
+        sudo service nginx restart
 
 - Setting Up PostgreSQL
 
