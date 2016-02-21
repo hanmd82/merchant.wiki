@@ -124,12 +124,10 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         exit
         ubuntu@ip-172-30-0-195:~$ 
 
-- Install RVM - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
+- Install RVM and Ruby - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
 
         \curl -sSL https://get.rvm.io | bash -s
         source ~/.rvm/scripts/rvm
-
-- Install Ruby 2.2.2
 
         rvm install 2.2.2
         
