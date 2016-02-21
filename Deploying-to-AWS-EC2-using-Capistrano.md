@@ -150,11 +150,9 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # from ubuntu@ip-172-30-0-195:~$
         sudo -s
 
-- Install Git
+- Install Git + Passenger + Nginx
 
         apt-get install -y git
-
-- Install Passenger + Nginx
 
         apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 561F9B9CAC40B2F7
         apt-get install -y apt-transport-https ca-certificates
@@ -203,7 +201,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
           passenger_ruby /home/ubuntu/.rvm/gems/ruby-2.2.2/wrappers/ruby;
         }
 
-- As mentioned in the [reference](https://medium.com/@jamesarobbo/deploying-a-rails-app-to-aws-with-passenger-nginx-and-capistrano-for-the-first-time-e8a0aac7da07#.38nlq3n9j), the last line `passenger_ruby` should be replaced by the path to the correct Ruby interpreter to use. To obtain it, enter `passenger-config about ruby-command`
+- As mentioned in the [reference](https://medium.com/@jamesarobbo/deploying-a-rails-app-to-aws-with-passenger-nginx-and-capistrano-for-the-first-time-e8a0aac7da07#.38nlq3n9j), the last line `passenger_ruby` should be replaced by the path to the correct Ruby interpreter to use `passenger-config about ruby-command`
 - Restart Nginx
 
         sudo service nginx restart
