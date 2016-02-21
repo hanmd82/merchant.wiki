@@ -114,12 +114,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         apt-get -y upgrade
         apt-get -y install build-essential libmagickcore-dev imagemagick libmagickwand-dev libxml2-dev libxslt1-dev git-core nginx redis-server curl nodejs htop
         
-- Install RVM - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
-
-        # download and install rvm
-        \curl -sSL https://get.rvm.io | bash -s
-        source ~/.rvm/scripts/rvm
-
         # Set Rails environment
         echo "RAILS_ENV=production" >> /etc/environment
 
@@ -129,6 +123,11 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         chown ubuntu:ubuntu /home/ubuntu/.gemrc
         exit
         ubuntu@ip-172-30-0-195:~$ 
+
+- Install RVM - reference [here](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-ubuntu-14-04-using-rvm)
+
+        \curl -sSL https://get.rvm.io | bash -s
+        source ~/.rvm/scripts/rvm
 
 - Install Ruby 2.2.2
 
