@@ -215,7 +215,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
 - Setting Up PostgreSQL
 
-        sh -c "echo 'deb http://apt.postgresql.org/pub/repos/apt/ precise-pgdg main' >                 /etc/apt/sources.list.d/pgdg.list"
+        sh -c "echo 'deb http://apt.postgresql.org/pub/repos/apt/ precise-pgdg main' > /etc/apt/sources.list.d/pgdg.list"
         wget --quiet -O - http://apt.postgresql.org/pub/repos/apt/ACCC4CF8.asc | sudo apt-key add -
 
         sudo apt-get update
@@ -225,15 +225,23 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # test that pg gem can install properly with native extensions
         gem install pg -v '0.18.3'
 
-- Creating PostgreSQL user, assigning roles and permissions:
+- Configure PostgreSQL to accept all connections
 
-        sudo su - postgres
-        psql
-        CREATE ROLE admin superuser;
-        CREATE USER minideee;
-        GRANT admin to minideee;
-        ALTER USER minideee CREATEDB;
-        \q
+        ls /etc/postgresql
+        sudo vim /etc/postgresql/9.3/main/pg_hba.conf 
+        
+        # change the following lines to METHOD 'trust', and save
+        # =======================
+        # TYPE  DATABASE        USER            ADDRESS                 METHOD
+        
+        # "local" is for Unix domain socket connections only
+        # local   all             all                                     trust
+        # IPv4 local connections:
+        # host    all             all             127.0.0.1/32            trust
+        # IPv6 local connections:
+        # host    all             all             ::1/128                 trust
+        
+        sudo service postgresql reload 
 
 ---
 
@@ -284,7 +292,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         set :deploy_to, '/home/ubuntu/apps/merchant'
         set :scm, :git
         set :format, :pretty
-        set :log_level, :debug
+        set :log_level, :info
         set :pty, true
         set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'public/system')
         set :keep_releases, 5
