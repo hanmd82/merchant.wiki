@@ -130,10 +130,6 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         source ~/.rvm/scripts/rvm
 
         rvm install 2.2.2
-        
-        # Add user ubuntu to rvm group
-        sudo usermod -a -G rvm ubuntu
-        
         rvm use 2.2.2 --default
         # Using /home/ubuntu/.rvm/gems/ruby-2.2.2
 
