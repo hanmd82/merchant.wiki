@@ -243,7 +243,8 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # IPv6 local connections:
         # host    all             all             ::1/128                 trust
         
-        sudo service postgresql reload 
+        sudo service postgresql reload
+        sudo -u postgres createuser ubuntu -s
 
 ---
 
