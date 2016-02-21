@@ -143,6 +143,11 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         ruby -v
         # ruby 2.2.2p95 (2015-04-13 revision 50295) [x86_64-linux]
 
+        gem install bundler
+        # Fetching: bundler-1.11.2.gem (100%)
+        # Successfully installed bundler-1.11.2
+        # 1 gem installed
+
 ---
 
 ### 3. Install and configure Nginx, Passenger and PostGreSQL
