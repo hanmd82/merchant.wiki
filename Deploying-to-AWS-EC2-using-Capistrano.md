@@ -212,6 +212,8 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 - Restart Nginx
 
         service nginx restart
+        exit
+        ubuntu@ip-172-30-0-195:~$ 
 
 - Setting Up PostgreSQL
 
