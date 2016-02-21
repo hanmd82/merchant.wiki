@@ -316,6 +316,12 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
         cap production deploy
 
+- Create production database if you see the following error `ActiveRecord::NoDatabaseError: FATAL:  database "merchant_app_production" does not exist`
+
+        # from ubuntu@ip-172-30-0-195:~$
+        cd ~/apps/merchant/${CURRENT_VERSION}
+        RACK_ENV=production rake db:create
+
 - SSH into the EC2 instance to generate and copy new secret key
 
         # from ubuntu@ip-172-30-0-195:~$
