@@ -215,8 +215,14 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         sudo apt-get install -y postgresql-common
         sudo apt-get install -y postgresql-9.3 libpq-dev
 
-        # test that pg gem can install properly with native extensions
+- Test that pg gem can install properly with native extensions
+
         gem install pg -v '0.18.3'
+
+        # Fetching: pg-0.18.3.gem (100%)
+        # Building native extensions.  This could take a while...
+        # Successfully installed pg-0.18.3
+        # 1 gem installed
 
 - Configure PostgreSQL to accept all connections
 
