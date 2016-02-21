@@ -312,6 +312,10 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         gem 'therubyracer', platforms: :ruby
         gem 'execjs'
 
+- Export IP address of EC2 instance as local environment variable 
+
+        export PRODUCTION_SERVER_IP_ADDR=54.169.70.160
+
 - Deploy from local machine with Capistrano
 
         cap production deploy
