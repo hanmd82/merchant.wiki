@@ -130,7 +130,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
         # Add a gemrc file to ubuntu user
         echo -e "verbose: true\nbulk_threshold: 1000\ninstall: --no-ri --no-rdoc --env-shebang\nupdate: --no-ri --no-rdoc --env-shebang" > /home/ubuntu/.gemrc
         chmod 644 /home/ubuntu/.gemrc
-        chown ubuntu:staff /home/ubuntu/.gemrc
+        chown ubuntu:ubuntu /home/ubuntu/.gemrc
 
 - Install Ruby 2.2.2
 
