@@ -31,7 +31,7 @@ This guide walks through the process of creating a cloud server using Amazon Web
 
 - Click 'Review and Launch' to go back to the review page. Click 'Launch'
 
-- To associate an SSH key to enable secure remote login, select 'Choose and existing key pair' and select `id_rsa`
+- To associate an SSH key to enable secure remote login, select 'Choose an existing key pair' and select `id_rsa`
 
     ![aws_capistrano_launch](https://cloud.githubusercontent.com/assets/761959/13196383/ce1a4a84-d806-11e5-98b5-50b4c510676e.png)
 
@@ -285,7 +285,7 @@ Step by step instructions to setup your EC2 server for deploying a Rails applica
 
 - Specify Capistrano configuration for deployment instance
 
-        # config/deploy/production.rb
+        # config/deploy.rb
         set :application, 'merchant'
         set :repo_url, 'git@github.com:hanmd82/merchant.git'
         ask :branch, `git rev-parse --abbrev-ref HEAD`.chomp
